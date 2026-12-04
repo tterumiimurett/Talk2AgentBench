@@ -1,0 +1,399 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rubric-to-voice.dev/schemas/task-bundle.schema.json",
+  "title": "Task Bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "original_instruction",
+    "evidence",
+    "scoring_criteria",
+    "score_model",
+    "scoring_assumptions",
+    "unresolved_scoring_logic"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/safe_id"
+    },
+    "original_instruction": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "scoring_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/criterion"
+      }
+    },
+    "score_model": {
+      "$ref": "score-model.schema.json"
+    },
+    "scoring_assumptions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assumption"
+      }
+    },
+    "unresolved_scoring_logic": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unresolved"
+      }
+    },
+    "equivalence_rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/equivalence_rule"
+      }
+    },
+    "projection_config": {
+      "$ref": "#/$defs/projection_config"
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "source_role",
+        "uri",
+        "content_hash"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_role": {
+          "enum": [
+            "prompt",
+            "prompt_derived",
+            "assessment_only",
+            "expected_behavior"
+          ]
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1,
+          "format": "uri-reference"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "line_range": {
+          "type": "string"
+        },
+        "content_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        },
+        "excerpt": {
+          "type": "string"
+        }
+      }
+    },
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterion_id",
+        "description",
+        "source_role",
+        "evidence_refs",
+        "endpoints"
+      ],
+      "properties": {
+        "criterion_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_role": {
+          "enum": [
+            "prompt",
+            "prompt_derived",
+            "assessment_only",
+            "expected_behavior"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "endpoints": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unsatisfied",
+            "satisfied"
+          ],
+          "properties": {
+            "unsatisfied": {
+              "$ref": "common.schema.json#/$defs/rational"
+            },
+            "satisfied": {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          }
+        },
+        "original_allocation": {
+          "$ref": "common.schema.json#/$defs/rational"
+        },
+        "criterion_type": {
+          "enum": [
+            "binary",
+            "conjunction",
+            "continuous_endpoint",
+            "holistic_judge"
+          ]
+        },
+        "material_derived": {
+          "type": "boolean"
+        }
+      }
+    },
+    "assumption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assumption_id",
+        "statement",
+        "provenance"
+      ],
+      "properties": {
+        "assumption_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance": {
+          "enum": [
+            "benchmark",
+            "analyst"
+          ]
+        }
+      }
+    },
+    "unresolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "description",
+        "evidence_refs",
+        "affected_criterion_ids"
+      ],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "affected_criterion_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "equivalence_rule": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/equivalence_rule_base"
+            },
+            {
+              "properties": {
+                "object_type": {
+                  "const": "numeric_array"
+                },
+                "expected": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array"
+                    }
+                  ]
+                },
+                "accepted": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/equivalence_rule_base"
+            },
+            {
+              "properties": {
+                "object_type": {
+                  "enum": [
+                    "path",
+                    "url",
+                    "json_key",
+                    "opaque_identifier",
+                    "entity",
+                    "date",
+                    "negation",
+                    "verbatim_text"
+                  ]
+                },
+                "expected": {
+                  "type": "string"
+                },
+                "accepted": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "projection_config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view_id",
+        "projected_score_name",
+        "fixed_criterion_states"
+      ],
+      "properties": {
+        "view_id": {
+          "$ref": "common.schema.json#/$defs/safe_id"
+        },
+        "projected_score_name": {
+          "$ref": "common.schema.json#/$defs/safe_id"
+        },
+        "fixed_criterion_states": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "criterion_id",
+              "satisfied",
+              "reason"
+            ],
+            "properties": {
+              "criterion_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "satisfied": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "equivalence_rule_base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id",
+        "object_type",
+        "expected",
+        "accepted",
+        "rationale",
+        "evidence_refs"
+      ],
+      "properties": {
+        "rule_id": {
+          "$ref": "common.schema.json#/$defs/safe_id"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "object_type": {
+          "enum": [
+            "path",
+            "url",
+            "json_key",
+            "opaque_identifier",
+            "entity",
+            "numeric_array",
+            "date",
+            "negation",
+            "verbatim_text"
+          ]
+        },
+        "expected": {},
+        "accepted": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rubric-to-voice.dev/schemas/compiled-annotations.schema.json",
+  "title": "Internal compiler-stage annotations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "tasks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_type": {
+      "const": "compiled_annotations"
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "valued_intents",
+          "unvalued_intents",
+          "provenance"
+        ],
+        "properties": {
+          "task_id": {
+            "$ref": "common.schema.json#/$defs/safe_id"
+          },
+          "valued_intents": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/intent"
+            }
+          },
+          "unvalued_intents": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/intent"
+            }
+          },
+          "provenance": {
+            "$ref": "common.schema.json#/$defs/model_run_provenance"
+          }
+        }
+      }
+    }
+  }
+}

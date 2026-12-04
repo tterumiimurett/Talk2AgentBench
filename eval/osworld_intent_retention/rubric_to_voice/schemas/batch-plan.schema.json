@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "batch_id",
+    "bundle_version",
+    "bundle_payload_hash",
+    "source_manifest_path",
+    "source_manifest_hash",
+    "max_concurrency",
+    "protocol_hash",
+    "batch_protocol_hash",
+    "prompt_hash",
+    "configurations",
+    "units"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_type": {
+      "const": "evaluation_batch_plan"
+    },
+    "batch_id": {
+      "type": "string",
+      "pattern": "^sha256-[0-9a-f]{64}$"
+    },
+    "bundle_version": {
+      "type": "string",
+      "pattern": "^sha256-[0-9a-f]{64}$"
+    },
+    "bundle_payload_hash": {
+      "$ref": "common.schema.json#/$defs/hash"
+    },
+    "source_manifest_path": {
+      "const": "source/batch-manifest.json"
+    },
+    "source_manifest_hash": {
+      "$ref": "common.schema.json#/$defs/hash"
+    },
+    "max_concurrency": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64
+    },
+    "protocol_hash": {
+      "$ref": "common.schema.json#/$defs/hash"
+    },
+    "batch_protocol_hash": {
+      "$ref": "common.schema.json#/$defs/hash"
+    },
+    "prompt_hash": {
+      "$ref": "common.schema.json#/$defs/hash"
+    },
+    "configurations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "configuration_id",
+          "label"
+        ],
+        "properties": {
+          "configuration_id": {
+            "$ref": "common.schema.json#/$defs/safe_id"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit_id",
+          "configuration_id",
+          "task_id",
+          "candidate_id",
+          "candidate_hash",
+          "invocation_binding_hash",
+          "judge_input_path",
+          "judge_input_hash"
+        ],
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "pattern": "^unit-[0-9a-f]{64}$"
+          },
+          "configuration_id": {
+            "$ref": "common.schema.json#/$defs/safe_id"
+          },
+          "task_id": {
+            "$ref": "common.schema.json#/$defs/safe_id"
+          },
+          "candidate_id": {
+            "$ref": "common.schema.json#/$defs/safe_id"
+          },
+          "candidate_hash": {
+            "$ref": "common.schema.json#/$defs/hash"
+          },
+          "invocation_binding_hash": {
+            "$ref": "common.schema.json#/$defs/hash"
+          },
+          "judge_input_path": {
+            "type": "string",
+            "pattern": "^units/unit-[0-9a-f]{64}/judge-input\\.json$"
+          },
+          "judge_input_hash": {
+            "$ref": "common.schema.json#/$defs/hash"
+          }
+        }
+      }
+    }
+  },
+  "$id": "https://rubric-to-voice.dev/schemas/batch-plan.schema.json"
+}

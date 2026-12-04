@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "bundle_binding",
+    "task",
+    "candidate"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_type": {
+      "const": "retention_judge_input"
+    },
+    "bundle_binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "candidate": {
+      "$ref": "candidate-transcript.schema.json"
+    },
+    "batch_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "batch_id",
+        "unit_id",
+        "configuration_id",
+        "task_id",
+        "candidate_id",
+        "candidate_hash",
+        "source_manifest_hash"
+      ],
+      "properties": {
+        "batch_id": {
+          "type": "string",
+          "pattern": "^sha256-[0-9a-f]{64}$"
+        },
+        "unit_id": {
+          "type": "string",
+          "pattern": "^unit-[0-9a-f]{64}$"
+        },
+        "configuration_id": {
+          "$ref": "common.schema.json#/$defs/safe_id"
+        },
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/safe_id"
+        },
+        "candidate_id": {
+          "$ref": "common.schema.json#/$defs/safe_id"
+        },
+        "candidate_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        },
+        "source_manifest_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "original_instruction",
+        "intents",
+        "applicable_rules"
+      ],
+      "properties": {
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/safe_id"
+        },
+        "original_instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intents": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/intent"
+          }
+        },
+        "applicable_rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "judge_all_intents_together",
+            "original_is_ordinary_self_control",
+            "retained_values",
+            "exact_evidence_offsets_required",
+            "compound_constraints_are_diagnostic_only",
+            "typed_equivalence",
+            "task_equivalence_rules",
+            "forbid_expected_answer_repair"
+          ],
+          "properties": {
+            "judge_all_intents_together": {
+              "const": true
+            },
+            "original_is_ordinary_self_control": {
+              "const": true
+            },
+            "retained_values": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "exact_evidence_offsets_required": {
+              "const": true
+            },
+            "compound_constraints_are_diagnostic_only": {
+              "const": true
+            },
+            "typed_equivalence": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "policy_version",
+                "object_types",
+                "principles"
+              ],
+              "properties": {
+                "policy_version": {
+                  "const": "typed-equivalence/v1"
+                },
+                "object_types": {
+                  "type": "array",
+                  "minItems": 9,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "principles": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "task_equivalence_rules": {
+              "type": "array",
+              "items": {
+                "$ref": "task-bundle.schema.json#/$defs/equivalence_rule"
+              }
+            },
+            "forbid_expected_answer_repair": {
+              "const": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bundle_version",
+        "payload_hash"
+      ],
+      "properties": {
+        "bundle_version": {
+          "type": "string",
+          "pattern": "^sha256-[0-9a-f]{64}$"
+        },
+        "payload_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        }
+      }
+    }
+  },
+  "$id": "https://rubric-to-voice.dev/schemas/retention-judge-input.schema.json"
+}

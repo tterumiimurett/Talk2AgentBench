@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "bundle_binding",
+    "judge_input",
+    "task_id",
+    "candidate",
+    "eligible_intent_ids",
+    "judgments",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_type": {
+      "const": "transcript_retention_judgment"
+    },
+    "bundle_binding": {
+      "$ref": "retention-judge-input.schema.json#/$defs/binding"
+    },
+    "judge_input": {
+      "$ref": "retention-judge-input.schema.json"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/safe_id"
+    },
+    "candidate": {
+      "$ref": "candidate-transcript.schema.json"
+    },
+    "eligible_intent_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "judgments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "retention-semantic-output.schema.json#/$defs/judgment"
+      }
+    },
+    "provenance": {
+      "$ref": "stamped-retention-judgment.schema.json#/$defs/provenance"
+    }
+  },
+  "$id": "https://rubric-to-voice.dev/schemas/transcript-retention-judgment.schema.json"
+}

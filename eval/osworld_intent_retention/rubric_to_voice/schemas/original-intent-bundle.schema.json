@@ -1,0 +1,424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rubric-to-voice.dev/schemas/original-intent-bundle.schema.json",
+  "title": "Frozen Original-Intent Bundle payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "benchmark",
+    "compile_provenance",
+    "tasks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_type": {
+      "const": "original_intent_bundle_payload"
+    },
+    "benchmark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "benchmark_id",
+        "benchmark_release",
+        "target_metric",
+        "adapter",
+        "source_manifest_hash"
+      ],
+      "properties": {
+        "benchmark_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "benchmark_release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_metric": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adapter": {
+          "$ref": "common.schema.json#/$defs/adapter_identity"
+        },
+        "source_manifest_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        }
+      }
+    },
+    "compile_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compiler_output_hash",
+        "review_issues_hash",
+        "adjudication_receipt_hash"
+      ],
+      "properties": {
+        "compiler_output_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        },
+        "review_issues_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        },
+        "adjudication_receipt_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        }
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/task"
+      }
+    }
+  },
+  "$defs": {
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "input_source_hashes",
+        "compiler_input",
+        "original_instruction",
+        "evidence",
+        "materials",
+        "scoring_criteria",
+        "score_model",
+        "score_projection",
+        "score_model_values",
+        "scoring_assumptions",
+        "unresolved_scoring_logic",
+        "bias_list",
+        "bias_coverage",
+        "intents",
+        "compiler_annotations",
+        "annotation_provenance",
+        "review_issues",
+        "review_provenance",
+        "adjudication_decisions",
+        "adjudication_provenance",
+        "equivalence_rules",
+        "projection_config"
+      ],
+      "properties": {
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/safe_id"
+        },
+        "input_source_hashes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "task_bundle",
+            "bias_list"
+          ],
+          "properties": {
+            "task_bundle": {
+              "$ref": "common.schema.json#/$defs/hash"
+            },
+            "bias_list": {
+              "$ref": "common.schema.json#/$defs/hash"
+            }
+          }
+        },
+        "compiler_input": {
+          "$ref": "#/$defs/compiler_input"
+        },
+        "original_instruction": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "task-bundle.schema.json#/$defs/evidence"
+          }
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "$ref": "task-bundle.schema.json#/$defs/evidence"
+          }
+        },
+        "scoring_criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "task-bundle.schema.json#/$defs/criterion"
+          }
+        },
+        "score_model": {
+          "$ref": "score-model.schema.json"
+        },
+        "score_projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "coverage",
+            "modeled_criterion_ids",
+            "unmodeled_criterion_ids",
+            "native_interface_retention_available",
+            "native_conditional_coverage_available",
+            "full_game_prompt_normalized_shapley_retention_available",
+            "projection_config_complete",
+            "projection_config_declared",
+            "native_projected_score_available",
+            "missing_fixed_criterion_ids",
+            "unavailable_reasons"
+          ],
+          "properties": {
+            "coverage": {
+              "enum": [
+                "complete",
+                "partial"
+              ]
+            },
+            "modeled_criterion_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "unmodeled_criterion_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "native_interface_retention_available": {
+              "type": "boolean"
+            },
+            "native_conditional_coverage_available": {
+              "type": "boolean"
+            },
+            "full_game_prompt_normalized_shapley_retention_available": {
+              "type": "boolean"
+            },
+            "projection_config_complete": {
+              "type": "boolean"
+            },
+            "projection_config_declared": {
+              "type": "boolean"
+            },
+            "native_projected_score_available": {
+              "type": "boolean"
+            },
+            "missing_fixed_criterion_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "unavailable_reasons": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "unresolved_scoring_logic",
+                  "missing_fixed_criterion_states",
+                  "projection_config_undeclared"
+                ]
+              }
+            }
+          }
+        },
+        "score_model_values": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "modeled_empty",
+            "modeled_full",
+            "modeled_full_minus_empty",
+            "modeled_shapley_sum",
+            "modeled_efficiency_verified",
+            "full_efficiency_verified",
+            "shapley_method"
+          ],
+          "properties": {
+            "modeled_empty": {
+              "$ref": "common.schema.json#/$defs/rational"
+            },
+            "modeled_full": {
+              "$ref": "common.schema.json#/$defs/rational"
+            },
+            "modeled_full_minus_empty": {
+              "$ref": "common.schema.json#/$defs/rational"
+            },
+            "modeled_shapley_sum": {
+              "$ref": "common.schema.json#/$defs/rational"
+            },
+            "modeled_efficiency_verified": {
+              "const": true
+            },
+            "full_efficiency_verified": {
+              "type": "boolean"
+            },
+            "shapley_method": {
+              "enum": [
+                "polynomial_expansion",
+                "polynomial_expansion_crosschecked_direct",
+                "symmetry_grouped_subset_sum_dynamic_programming",
+                "direct_coalition_enumeration"
+              ]
+            }
+          }
+        },
+        "scoring_assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "task-bundle.schema.json#/$defs/assumption"
+          }
+        },
+        "unresolved_scoring_logic": {
+          "type": "array",
+          "items": {
+            "$ref": "task-bundle.schema.json#/$defs/unresolved"
+          }
+        },
+        "bias_list": {
+          "$ref": "bias-list.schema.json"
+        },
+        "bias_coverage": {
+          "$ref": "common.schema.json#/$defs/bias_coverage"
+        },
+        "intents": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/intent"
+              },
+              {
+                "required": [
+                  "original_allocation",
+                  "shapley_allocation"
+                ]
+              }
+            ]
+          }
+        },
+        "compiler_annotations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "valued_intents",
+            "unvalued_intents"
+          ],
+          "properties": {
+            "valued_intents": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/intent"
+              }
+            },
+            "unvalued_intents": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/intent"
+              }
+            }
+          }
+        },
+        "annotation_provenance": {
+          "$ref": "common.schema.json#/$defs/model_run_provenance"
+        },
+        "review_issues": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/review_issue"
+          }
+        },
+        "review_provenance": {
+          "$ref": "common.schema.json#/$defs/model_run_provenance"
+        },
+        "adjudication_decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/adjudication_decision"
+          }
+        },
+        "adjudication_provenance": {
+          "$ref": "common.schema.json#/$defs/model_run_provenance"
+        },
+        "equivalence_rules": {
+          "type": "array",
+          "items": {
+            "$ref": "task-bundle.schema.json#/$defs/equivalence_rule"
+          }
+        },
+        "projection_config": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "task-bundle.schema.json#/$defs/projection_config"
+            }
+          ]
+        }
+      }
+    },
+    "compiler_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "benchmark_context",
+        "task_bundle",
+        "bias_list"
+      ],
+      "properties": {
+        "benchmark_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "benchmark_id",
+            "benchmark_release",
+            "target_metric",
+            "adapter",
+            "manifest_hash",
+            "task_ref"
+          ],
+          "properties": {
+            "benchmark_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "benchmark_release": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target_metric": {
+              "type": "string",
+              "minLength": 1
+            },
+            "adapter": {
+              "$ref": "common.schema.json#/$defs/adapter_identity"
+            },
+            "manifest_hash": {
+              "$ref": "common.schema.json#/$defs/hash"
+            },
+            "task_ref": {
+              "$ref": "benchmark-manifest.schema.json#/$defs/task_ref"
+            }
+          }
+        },
+        "task_bundle": {
+          "$ref": "task-bundle.schema.json"
+        },
+        "bias_list": {
+          "$ref": "bias-list.schema.json"
+        }
+      }
+    }
+  }
+}

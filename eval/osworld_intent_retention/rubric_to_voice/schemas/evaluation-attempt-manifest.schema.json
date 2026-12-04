@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "attempt_id",
+    "bundle_version",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_type": {
+      "const": "evaluation_attempt_manifest"
+    },
+    "attempt_id": {
+      "type": "string",
+      "pattern": "^sha256-[0-9a-f]{64}$"
+    },
+    "bundle_version": {
+      "type": "string",
+      "pattern": "^sha256-[0-9a-f]{64}$"
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "judgment.json",
+        "scores.json",
+        "report.md"
+      ],
+      "properties": {
+        "judgment.json": {
+          "$ref": "common.schema.json#/$defs/hash"
+        },
+        "scores.json": {
+          "$ref": "common.schema.json#/$defs/hash"
+        },
+        "report.md": {
+          "$ref": "common.schema.json#/$defs/hash"
+        }
+      }
+    }
+  },
+  "$id": "https://rubric-to-voice.dev/schemas/evaluation-attempt-manifest.schema.json"
+}

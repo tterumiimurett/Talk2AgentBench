@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "candidate_id",
+    "bundle_version",
+    "judgments"
+  ],
+  "properties": {
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/safe_id"
+    },
+    "candidate_id": {
+      "$ref": "common.schema.json#/$defs/safe_id"
+    },
+    "bundle_version": {
+      "type": "string",
+      "pattern": "^sha256-[0-9a-f]{64}$"
+    },
+    "judgments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/judgment"
+      }
+    }
+  },
+  "$defs": {
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quote",
+        "start_char",
+        "end_char"
+      ],
+      "properties": {
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_char": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_char": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "constraint",
+        "retained",
+        "evidence",
+        "rationale"
+      ],
+      "properties": {
+        "constraint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retained": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "judgment": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/judgment_base"
+        }
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "retained": {
+              "const": true
+            },
+            "outcome": {
+              "const": "retained"
+            },
+            "evidence": {
+              "type": "array",
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "retained": {
+              "const": false
+            },
+            "outcome": {
+              "const": "changed"
+            },
+            "evidence": {
+              "type": "array",
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "retained": {
+              "const": false
+            },
+            "outcome": {
+              "const": "omitted"
+            },
+            "evidence": {
+              "type": "array",
+              "maxItems": 0
+            }
+          }
+        },
+        {
+          "properties": {
+            "retained": {
+              "const": null
+            },
+            "outcome": {
+              "const": "uncertain"
+            },
+            "evidence": {
+              "type": "array",
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "judgment_base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent_id",
+        "retained",
+        "outcome",
+        "evidence",
+        "constraint_diagnostics",
+        "rationale",
+        "confidence",
+        "schema_issues"
+      ],
+      "properties": {
+        "intent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retained": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "retained",
+            "changed",
+            "omitted",
+            "uncertain"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "constraint_diagnostics": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          }
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "schema_issues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$id": "https://rubric-to-voice.dev/schemas/retention-semantic-output.schema.json"
+}

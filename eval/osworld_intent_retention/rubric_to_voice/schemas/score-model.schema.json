@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rubric-to-voice.dev/schemas/score-model.schema.json",
+  "title": "Safe endpoint score-model AST",
+  "$ref": "#/$defs/expression",
+  "$defs": {
+    "expression": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "value"
+          ],
+          "properties": {
+            "op": {
+              "const": "constant"
+            },
+            "value": {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "criterion_id",
+            "unsatisfied",
+            "satisfied"
+          ],
+          "properties": {
+            "op": {
+              "const": "criterion"
+            },
+            "criterion_id": {
+              "type": "string"
+            },
+            "unsatisfied": {
+              "$ref": "common.schema.json#/$defs/rational"
+            },
+            "satisfied": {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "args"
+          ],
+          "properties": {
+            "op": {
+              "enum": [
+                "add",
+                "multiply",
+                "minimum",
+                "maximum"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/expression"
+              },
+              "maxItems": 256
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "left",
+            "right"
+          ],
+          "properties": {
+            "op": {
+              "const": "subtract"
+            },
+            "left": {
+              "$ref": "#/$defs/expression"
+            },
+            "right": {
+              "$ref": "#/$defs/expression"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "criterion_id",
+            "when_satisfied",
+            "when_unsatisfied"
+          ],
+          "properties": {
+            "op": {
+              "const": "gate"
+            },
+            "criterion_id": {
+              "type": "string"
+            },
+            "when_satisfied": {
+              "$ref": "#/$defs/expression"
+            },
+            "when_unsatisfied": {
+              "$ref": "#/$defs/expression"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "condition",
+            "when_true",
+            "when_false"
+          ],
+          "properties": {
+            "op": {
+              "const": "branch"
+            },
+            "condition": {
+              "$ref": "#/$defs/condition"
+            },
+            "when_true": {
+              "$ref": "#/$defs/expression"
+            },
+            "when_false": {
+              "$ref": "#/$defs/expression"
+            }
+          }
+        }
+      ]
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "criterion_id"
+          ],
+          "properties": {
+            "op": {
+              "const": "criterion_satisfied"
+            },
+            "criterion_id": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "args"
+          ],
+          "properties": {
+            "op": {
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/condition"
+              },
+              "maxItems": 256
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "arg"
+          ],
+          "properties": {
+            "op": {
+              "const": "not"
+            },
+            "arg": {
+              "$ref": "#/$defs/condition"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

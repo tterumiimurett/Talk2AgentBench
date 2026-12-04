@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "result_id",
+    "batch_id",
+    "configuration_id",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_type": {
+      "const": "batch_configuration_output"
+    },
+    "result_id": {
+      "type": "string",
+      "pattern": "^sha256-[0-9a-f]{64}$"
+    },
+    "batch_id": {
+      "type": "string",
+      "pattern": "^sha256-[0-9a-f]{64}$"
+    },
+    "configuration_id": {
+      "$ref": "common.schema.json#/$defs/safe_id"
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "diagnosis.json",
+        "diagnosis.csv",
+        "diagnosis.md"
+      ],
+      "properties": {
+        "diagnosis.json": {
+          "$ref": "common.schema.json#/$defs/hash"
+        },
+        "diagnosis.csv": {
+          "$ref": "common.schema.json#/$defs/hash"
+        },
+        "diagnosis.md": {
+          "$ref": "common.schema.json#/$defs/hash"
+        }
+      }
+    }
+  },
+  "$id": "https://rubric-to-voice.dev/schemas/batch-output-manifest.schema.json"
+}

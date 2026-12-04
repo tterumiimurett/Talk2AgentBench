@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rubric-to-voice.dev/schemas/adjudication-receipt.schema.json",
+  "title": "Adjudication Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "tasks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_type": {
+      "const": "adjudication_receipt"
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "decisions",
+          "provenance"
+        ],
+        "properties": {
+          "task_id": {
+            "$ref": "common.schema.json#/$defs/safe_id"
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/adjudication_decision"
+            }
+          },
+          "provenance": {
+            "$ref": "common.schema.json#/$defs/model_run_provenance"
+          }
+        }
+      }
+    }
+  }
+}

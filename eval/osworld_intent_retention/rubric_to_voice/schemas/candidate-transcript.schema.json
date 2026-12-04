@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rubric-to-voice.dev/schemas/candidate-transcript.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "candidate_id",
+    "task_id",
+    "bundle_version",
+    "transcript",
+    "configuration"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_type": {
+      "const": "candidate_transcript"
+    },
+    "candidate_id": {
+      "$ref": "common.schema.json#/$defs/safe_id"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/safe_id"
+    },
+    "bundle_version": {
+      "type": "string",
+      "pattern": "^sha256-[0-9a-f]{64}$"
+    },
+    "transcript": {
+      "type": "string"
+    },
+    "configuration": {
+      "type": "object"
+    }
+  }
+}

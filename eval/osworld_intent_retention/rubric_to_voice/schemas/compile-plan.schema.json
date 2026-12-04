@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rubric-to-voice.dev/schemas/compile-plan.schema.json",
+  "title": "Outcome-free Compile Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "manifest_hash",
+    "tasks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_type": {
+      "const": "compile_plan"
+    },
+    "manifest_hash": {
+      "$ref": "common.schema.json#/$defs/hash"
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "compiler_input_path",
+          "compiler_input_hash"
+        ],
+        "properties": {
+          "task_id": {
+            "$ref": "common.schema.json#/$defs/safe_id"
+          },
+          "compiler_input_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "compiler_input_hash": {
+            "$ref": "common.schema.json#/$defs/hash"
+          }
+        }
+      }
+    }
+  }
+}

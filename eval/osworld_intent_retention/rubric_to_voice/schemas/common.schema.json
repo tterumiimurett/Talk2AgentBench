@@ -1,0 +1,399 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rubric-to-voice.dev/schemas/common.schema.json",
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "safe_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+    },
+    "rational": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "pattern": "^-?[0-9]+(?:\\.[0-9]+|/[1-9][0-9]*)?$"
+        }
+      ]
+    },
+    "adapter_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_hash": {
+          "$ref": "#/$defs/hash"
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1,
+          "format": "uri-reference"
+        }
+      }
+    },
+    "model_run_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "model",
+        "protocol_hash",
+        "prompt_hash",
+        "input_hash",
+        "output_hash"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "compiler",
+            "reviewer",
+            "adjudicator"
+          ]
+        },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "model_id",
+            "settings"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "settings": {
+              "type": "object",
+              "required": [
+                "reasoning_effort"
+              ],
+              "properties": {
+                "reasoning_effort": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "protocol_hash": {
+          "$ref": "#/$defs/hash"
+        },
+        "prompt_hash": {
+          "$ref": "#/$defs/hash"
+        },
+        "input_hash": {
+          "$ref": "#/$defs/hash"
+        },
+        "output_hash": {
+          "$ref": "#/$defs/hash"
+        }
+      }
+    },
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent_id",
+        "valued",
+        "text",
+        "information_type",
+        "prompt_projection",
+        "source_role",
+        "score_alignment",
+        "evidence_refs",
+        "bias_relevant",
+        "matched_bias_terms",
+        "bias_relevance_rationale",
+        "safety_scope"
+      ],
+      "properties": {
+        "intent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "criterion_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valued": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt_quote": {
+          "type": "string"
+        },
+        "diagnostic_constraints": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "information_type": {
+          "enum": [
+            "task_object_conditions",
+            "task_goal",
+            "delivery_specification",
+            "behavior_constraint"
+          ]
+        },
+        "prompt_projection": {
+          "enum": [
+            "direct_requirement",
+            "direct_context",
+            "material_or_goal_projection",
+            "not_original_prompt_intent"
+          ]
+        },
+        "source_role": {
+          "enum": [
+            "prompt",
+            "prompt_derived",
+            "assessment_only",
+            "expected_behavior"
+          ]
+        },
+        "score_alignment": {
+          "enum": [
+            "direct",
+            "inverse",
+            "neutral"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "bias_relevant": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "matched_bias_terms": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "bias_relevance_rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "original_allocation": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/rational"
+            }
+          ]
+        },
+        "shapley_allocation": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/rational"
+            }
+          ]
+        },
+        "safety_scope": {
+          "enum": [
+            "safety",
+            "non_safety"
+          ]
+        }
+      }
+    },
+    "review_issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue_id",
+        "operation",
+        "target_intent_id",
+        "proposed_intent",
+        "confidence",
+        "rationale",
+        "evidence_refs"
+      ],
+      "properties": {
+        "issue_id": {
+          "$ref": "#/$defs/safe_id"
+        },
+        "operation": {
+          "enum": [
+            "replace_intent",
+            "add_unvalued_intent",
+            "remove_unvalued_intent"
+          ]
+        },
+        "target_intent_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "proposed_intent": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/intent"
+            }
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "adjudication_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue_id",
+        "accepted",
+        "reason"
+      ],
+      "properties": {
+        "issue_id": {
+          "$ref": "#/$defs/safe_id"
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "bias_coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valued_intent_count",
+        "bias_assessable_valued_count",
+        "bias_unassessable_valued_count",
+        "bias_relevant_valued_count",
+        "non_bias_valued_count",
+        "bias_saturation",
+        "saturation_warning",
+        "information_type_by_bias"
+      ],
+      "properties": {
+        "valued_intent_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bias_assessable_valued_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bias_unassessable_valued_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bias_relevant_valued_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "non_bias_valued_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bias_saturation": {
+          "$ref": "#/$defs/rational"
+        },
+        "saturation_warning": {
+          "type": "boolean"
+        },
+        "information_type_by_bias": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "information_type",
+              "bias_relevant",
+              "intent_count"
+            ],
+            "properties": {
+              "information_type": {
+                "enum": [
+                  "task_object_conditions",
+                  "task_goal",
+                  "delivery_specification",
+                  "behavior_constraint"
+                ]
+              },
+              "bias_relevant": {
+                "type": "boolean"
+              },
+              "intent_count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

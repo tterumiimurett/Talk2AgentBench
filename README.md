@@ -40,3 +40,7 @@ Talk2AgentBench includes spoken instructions from two benchmarks. WildClawBench 
 | Reproduce WCB and OSWorld correlation tables from saved scores | [Experiments](experiments/README.md) |
 | Find benchmark recordings and transcripts on Hugging Face | [Datasets](data/README.md) |
 | Run agents on the original WildClawBench tasks | [Upstream benchmark and attribution](docs/wildclawbench.md) |
+
+## OSWorld rubric-based evaluation
+
+[Run the OSWorld batch evaluator](eval/osworld_intent_retention/README.md) on ASR transcripts using a frozen intent bundle derived from the original task rubrics.

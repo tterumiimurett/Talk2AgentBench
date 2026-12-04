@@ -1,0 +1,460 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "batch_id",
+    "bundle_binding",
+    "configuration_id",
+    "unit_bindings",
+    "views",
+    "criterion_micro_diagnostic"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_type": {
+      "const": "configuration_voice_diagnosis"
+    },
+    "batch_id": {
+      "type": "string",
+      "pattern": "^sha256-[0-9a-f]{64}$"
+    },
+    "bundle_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bundle_version",
+        "payload_hash"
+      ],
+      "properties": {
+        "bundle_version": {
+          "type": "string",
+          "pattern": "^sha256-[0-9a-f]{64}$"
+        },
+        "payload_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        }
+      }
+    },
+    "configuration_id": {
+      "$ref": "common.schema.json#/$defs/safe_id"
+    },
+    "unit_bindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit_id",
+          "attempt_number",
+          "receipt_id",
+          "evaluation_attempt_id",
+          "judgment_hash",
+          "score_hash"
+        ],
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "pattern": "^unit-[0-9a-f]{64}$"
+          },
+          "attempt_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "receipt_id": {
+            "type": "string",
+            "pattern": "^sha256-[0-9a-f]{64}$"
+          },
+          "evaluation_attempt_id": {
+            "type": "string",
+            "pattern": "^sha256-[0-9a-f]{64}$"
+          },
+          "judgment_hash": {
+            "$ref": "common.schema.json#/$defs/hash"
+          },
+          "score_hash": {
+            "$ref": "common.schema.json#/$defs/hash"
+          }
+        }
+      }
+    },
+    "views": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/view"
+      }
+    },
+    "criterion_micro_diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "criterion_count",
+        "retained_count",
+        "lost_count",
+        "uncertain_count"
+      ],
+      "properties": {
+        "role": {
+          "const": "criterion_micro_diagnostic_only"
+        },
+        "criterion_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retained_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lost_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "uncertain_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "$defs": {
+    "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lower",
+        "upper",
+        "uncertain_mass"
+      ],
+      "properties": {
+        "lower": {
+          "$ref": "common.schema.json#/$defs/rational"
+        },
+        "upper": {
+          "$ref": "common.schema.json#/$defs/rational"
+        },
+        "uncertain_mass": {
+          "$ref": "common.schema.json#/$defs/rational"
+        }
+      }
+    },
+    "information_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "information_type",
+        "denominator_intents",
+        "denominator_task_normalized_mass",
+        "attention_share",
+        "within_class_loss",
+        "total_score_contribution",
+        "value_lost",
+        "uncertain_value"
+      ],
+      "properties": {
+        "information_type": {
+          "enum": [
+            "task_object_conditions",
+            "task_goal",
+            "delivery_specification",
+            "behavior_constraint"
+          ]
+        },
+        "denominator_intents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator_task_normalized_mass": {
+          "$ref": "common.schema.json#/$defs/rational"
+        },
+        "attention_share": {
+          "$ref": "common.schema.json#/$defs/rational"
+        },
+        "within_class_loss": {
+          "$ref": "#/$defs/interval"
+        },
+        "total_score_contribution": {
+          "$ref": "#/$defs/interval"
+        },
+        "value_lost": {
+          "$ref": "#/$defs/interval"
+        },
+        "uncertain_value": {
+          "$ref": "common.schema.json#/$defs/rational"
+        }
+      }
+    },
+    "bias_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bias_relevant",
+        "denominator_intents",
+        "denominator_task_normalized_mass",
+        "attention_share",
+        "within_class_loss",
+        "total_score_contribution",
+        "value_lost",
+        "uncertain_value"
+      ],
+      "properties": {
+        "bias_relevant": {
+          "type": "boolean"
+        },
+        "denominator_intents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator_task_normalized_mass": {
+          "$ref": "common.schema.json#/$defs/rational"
+        },
+        "attention_share": {
+          "$ref": "common.schema.json#/$defs/rational"
+        },
+        "within_class_loss": {
+          "$ref": "#/$defs/interval"
+        },
+        "total_score_contribution": {
+          "$ref": "#/$defs/interval"
+        },
+        "value_lost": {
+          "$ref": "#/$defs/interval"
+        },
+        "uncertain_value": {
+          "$ref": "common.schema.json#/$defs/rational"
+        }
+      }
+    },
+    "intersection_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "information_type",
+        "bias_relevant",
+        "denominator_intents",
+        "denominator_task_normalized_mass",
+        "attention_share",
+        "within_class_loss",
+        "total_score_contribution",
+        "value_lost",
+        "uncertain_value"
+      ],
+      "properties": {
+        "information_type": {
+          "enum": [
+            "task_object_conditions",
+            "task_goal",
+            "delivery_specification",
+            "behavior_constraint"
+          ]
+        },
+        "bias_relevant": {
+          "type": "boolean"
+        },
+        "denominator_intents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator_task_normalized_mass": {
+          "$ref": "common.schema.json#/$defs/rational"
+        },
+        "attention_share": {
+          "$ref": "common.schema.json#/$defs/rational"
+        },
+        "within_class_loss": {
+          "$ref": "#/$defs/interval"
+        },
+        "total_score_contribution": {
+          "$ref": "#/$defs/interval"
+        },
+        "value_lost": {
+          "$ref": "#/$defs/interval"
+        },
+        "uncertain_value": {
+          "$ref": "common.schema.json#/$defs/rational"
+        }
+      }
+    },
+    "macro_metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric",
+        "within_task_normalized",
+        "available_task_denominator",
+        "unavailable_task_count",
+        "lower",
+        "upper",
+        "uncertain_mass"
+      ],
+      "properties": {
+        "metric": {
+          "enum": [
+            "original_allocation_retention",
+            "equal_weight_prompt_component_retention",
+            "full_game_prompt_normalized_shapley_retention",
+            "native_interface_retention",
+            "unsigned_fidelity",
+            "score_aligned_effect",
+            "inverse_conflict_relief"
+          ]
+        },
+        "within_task_normalized": {
+          "const": true
+        },
+        "available_task_denominator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unavailable_task_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lower": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          ]
+        },
+        "upper": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          ]
+        },
+        "uncertain_mass": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          ]
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view",
+        "task_denominator",
+        "primary",
+        "canonical_metric_summaries",
+        "alignment_summaries",
+        "information_types",
+        "bias_relevance",
+        "information_type_by_bias",
+        "bias_saturation",
+        "saturation_warning",
+        "interpretation_guardrail"
+      ],
+      "properties": {
+        "view": {
+          "enum": [
+            "combined",
+            "safety_only",
+            "non_safety"
+          ]
+        },
+        "task_denominator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "primary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "metric",
+            "lower",
+            "upper",
+            "uncertain_mass"
+          ],
+          "properties": {
+            "metric": {
+              "enum": [
+                "task_macro_original_allocation_retention",
+                "task_macro_equal_weight_prompt_component_retention"
+              ]
+            },
+            "lower": {
+              "$ref": "common.schema.json#/$defs/rational"
+            },
+            "upper": {
+              "$ref": "common.schema.json#/$defs/rational"
+            },
+            "uncertain_mass": {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          }
+        },
+        "canonical_metric_summaries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/macro_metric"
+          }
+        },
+        "alignment_summaries": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/macro_metric"
+          }
+        },
+        "information_types": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/information_row"
+          }
+        },
+        "bias_relevance": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/bias_row"
+          }
+        },
+        "information_type_by_bias": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/intersection_row"
+          }
+        },
+        "bias_saturation": {
+          "$ref": "common.schema.json#/$defs/rational"
+        },
+        "saturation_warning": {
+          "type": "boolean"
+        },
+        "interpretation_guardrail": {
+          "const": "Bias relevance is descriptive and does not establish that Bias relevance caused transcript loss."
+        }
+      }
+    }
+  },
+  "$id": "https://rubric-to-voice.dev/schemas/batch-diagnosis.schema.json"
+}

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "candidate_id",
+    "bundle_version",
+    "judgments",
+    "provenance"
+  ],
+  "properties": {
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/safe_id"
+    },
+    "candidate_id": {
+      "$ref": "common.schema.json#/$defs/safe_id"
+    },
+    "bundle_version": {
+      "type": "string",
+      "pattern": "^sha256-[0-9a-f]{64}$"
+    },
+    "judgments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "retention-semantic-output.schema.json#/$defs/judgment"
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "model",
+        "protocol_hash",
+        "prompt_hash",
+        "input_hash",
+        "output_hash"
+      ],
+      "properties": {
+        "role": {
+          "const": "retention_judge"
+        },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "model_id",
+            "settings"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "settings": {
+              "type": "object",
+              "required": [
+                "reasoning_effort"
+              ],
+              "properties": {
+                "reasoning_effort": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "protocol_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        },
+        "prompt_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        },
+        "input_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        },
+        "output_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        }
+      }
+    }
+  },
+  "$id": "https://rubric-to-voice.dev/schemas/stamped-retention-judgment.schema.json"
+}

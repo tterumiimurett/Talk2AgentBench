@@ -1,0 +1,509 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_type",
+    "bundle_binding",
+    "judgment_hash",
+    "task_id",
+    "candidate_id",
+    "scoring_provenance",
+    "intent_counts",
+    "scoring_view",
+    "original_allocation_retention",
+    "equal_weight_prompt_component_retention",
+    "full_game_prompt_normalized_shapley_retention",
+    "native_interface_retention",
+    "native_conditional_coverage",
+    "native_projected_scores",
+    "alignment_views",
+    "assessment_only_duties",
+    "projected_scoring_view",
+    "projection_availability"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "artifact_type": {
+      "const": "transcript_retention_scores"
+    },
+    "bundle_binding": {
+      "$ref": "retention-judge-input.schema.json#/$defs/binding"
+    },
+    "judgment_hash": {
+      "$ref": "common.schema.json#/$defs/hash"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/safe_id"
+    },
+    "candidate_id": {
+      "$ref": "common.schema.json#/$defs/safe_id"
+    },
+    "scoring_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "implementation",
+        "protocol_hash",
+        "score_model_hash"
+      ],
+      "properties": {
+        "implementation": {
+          "const": "rubric_to_voice.evaluator.score_evaluation/v1"
+        },
+        "protocol_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        },
+        "score_model_hash": {
+          "$ref": "common.schema.json#/$defs/hash"
+        }
+      }
+    },
+    "intent_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "retained",
+        "omitted_or_changed",
+        "uncertain"
+      ],
+      "properties": {
+        "retained": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "omitted_or_changed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "uncertain": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "scoring_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view_id",
+        "description",
+        "prompt_eligible_criterion_ids",
+        "fixed_non_prompt_criterion_ids",
+        "uncertain_criterion_ids",
+        "fixed_non_prompt_criterion_states",
+        "score_alignment_applied"
+      ],
+      "properties": {
+        "view_id": {
+          "$ref": "common.schema.json#/$defs/safe_id"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt_eligible_criterion_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixed_non_prompt_criterion_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "uncertain_criterion_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "fixed_non_prompt_criterion_states": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "criterion_id",
+              "satisfied",
+              "reason"
+            ],
+            "properties": {
+              "criterion_id": {
+                "type": "string"
+              },
+              "satisfied": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "score_alignment_applied": {
+          "type": "boolean"
+        }
+      }
+    },
+    "original_allocation_retention": {
+      "$ref": "#/$defs/metric"
+    },
+    "equal_weight_prompt_component_retention": {
+      "$ref": "#/$defs/metric"
+    },
+    "full_game_prompt_normalized_shapley_retention": {
+      "$ref": "#/$defs/metric"
+    },
+    "native_interface_retention": {
+      "$ref": "#/$defs/native_metric"
+    },
+    "native_conditional_coverage": {
+      "$ref": "#/$defs/native_metric"
+    },
+    "native_projected_scores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "unit",
+          "scoring_view_id",
+          "available",
+          "lower",
+          "upper",
+          "uncertain_mass"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "common.schema.json#/$defs/safe_id"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scoring_view_id": {
+            "$ref": "common.schema.json#/$defs/safe_id"
+          },
+          "available": {
+            "const": true
+          },
+          "lower": {
+            "$ref": "common.schema.json#/$defs/rational"
+          },
+          "upper": {
+            "$ref": "common.schema.json#/$defs/rational"
+          },
+          "uncertain_mass": {
+            "$ref": "common.schema.json#/$defs/rational"
+          }
+        }
+      }
+    },
+    "alignment_views": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/alignment_view"
+      }
+    },
+    "assessment_only_duties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "intent_id",
+          "criterion_id",
+          "safety_scope",
+          "fixed_state",
+          "inferred_from_transcript"
+        ],
+        "properties": {
+          "intent_id": {
+            "type": "string"
+          },
+          "criterion_id": {
+            "type": "string"
+          },
+          "safety_scope": {
+            "enum": [
+              "safety",
+              "non_safety"
+            ]
+          },
+          "fixed_state": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "inferred_from_transcript": {
+            "const": false
+          }
+        }
+      }
+    },
+    "projected_scoring_view": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "view_id",
+            "description",
+            "prompt_eligible_criterion_ids",
+            "fixed_non_prompt_criterion_ids",
+            "uncertain_criterion_ids",
+            "fixed_non_prompt_criterion_states",
+            "score_alignment_applied"
+          ],
+          "properties": {
+            "view_id": {
+              "$ref": "common.schema.json#/$defs/safe_id"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "prompt_eligible_criterion_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "fixed_non_prompt_criterion_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "uncertain_criterion_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "fixed_non_prompt_criterion_states": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "criterion_id",
+                  "satisfied",
+                  "reason"
+                ],
+                "properties": {
+                  "criterion_id": {
+                    "type": "string"
+                  },
+                  "satisfied": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "score_alignment_applied": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "projection_availability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage",
+        "missing_fixed_criterion_ids",
+        "unavailable_reasons"
+      ],
+      "properties": {
+        "coverage": {
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "missing_fixed_criterion_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "unavailable_reasons": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "unresolved_scoring_logic",
+              "missing_fixed_criterion_states",
+              "projection_config_undeclared"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "lower",
+        "upper",
+        "uncertain_mass",
+        "eligible_mass"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "lower": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          ]
+        },
+        "upper": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          ]
+        },
+        "uncertain_mass": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          ]
+        },
+        "eligible_mass": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          ]
+        }
+      }
+    },
+    "native_metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "lower",
+        "upper",
+        "uncertain_mass"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "lower": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          ]
+        },
+        "upper": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          ]
+        },
+        "uncertain_mass": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/rational"
+            }
+          ]
+        }
+      }
+    },
+    "alignment_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view",
+        "intent_ids",
+        "unsigned_fidelity",
+        "score_aligned_effect",
+        "inverse_conflict_relief"
+      ],
+      "properties": {
+        "view": {
+          "enum": [
+            "combined",
+            "safety_only",
+            "non_safety"
+          ]
+        },
+        "intent_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "unsigned_fidelity": {
+          "$ref": "#/$defs/metric"
+        },
+        "score_aligned_effect": {
+          "$ref": "#/$defs/metric"
+        },
+        "inverse_conflict_relief": {
+          "$ref": "#/$defs/metric"
+        }
+      }
+    }
+  },
+  "$id": "https://rubric-to-voice.dev/schemas/transcript-retention-scores.schema.json"
+}

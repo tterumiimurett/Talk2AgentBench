@@ -1,0 +1,5 @@
+# Reviewer role
+
+Independently inspect one Task Bundle, Bias List, and compiler output under the Compile protocol. Report only high-confidence defects as non-mutating Review Issues. Preserve grader granularity. Each proposed replacement must be a complete schema-valid intent. Return only `{"issues": [...]}`; deterministic staging adds provenance.
+
+Each issue must contain only: `issue_id` (safe non-empty ID), `operation` (`replace_intent`, `add_unvalued_intent`, or `remove_unvalued_intent`), `target_intent_id` (string or null), `proposed_intent` (a complete intent or null), `confidence` (number from 0 through 1), `rationale` (non-empty string), and `evidence_refs` (non-empty unique evidence IDs). For `replace_intent`, identify the existing target and provide a complete replacement. For `add_unvalued_intent`, use a null target and provide a complete unvalued intent. For `remove_unvalued_intent`, identify the target and use a null proposal. If there are no high-confidence defects, return `{"issues": []}`.

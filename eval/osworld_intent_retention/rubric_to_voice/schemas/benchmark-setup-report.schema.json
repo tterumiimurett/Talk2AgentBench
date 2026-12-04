@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rubric-to-voice.dev/schemas/benchmark-setup-report.schema.json",
+  "title": "Benchmark Setup Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "artifact_type", "benchmark_id", "benchmark_release", "bias_source_revision", "bias_source_content_hash", "selected_task_count", "ready_task_count", "excluded_task_count", "bias_available_task_count", "bias_unavailable_task_count", "ready", "remote_material_policy", "issues", "exclusions"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "artifact_type": {"const": "benchmark_setup_report"},
+    "benchmark_id": {"type": "string", "minLength": 1},
+    "benchmark_release": {"type": "string", "minLength": 1},
+    "bias_source_revision": {"type": "string", "minLength": 1},
+    "bias_source_content_hash": {"$ref": "common.schema.json#/$defs/hash"},
+    "selected_task_count": {"type": "integer", "minimum": 0},
+    "ready_task_count": {"type": "integer", "minimum": 0},
+    "excluded_task_count": {"type": "integer", "minimum": 0},
+    "bias_available_task_count": {"type": "integer", "minimum": 0},
+    "bias_unavailable_task_count": {"type": "integer", "minimum": 0},
+    "ready": {"type": "boolean"},
+    "remote_material_policy": {"const": "static_metadata_only"},
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["task_id", "code", "message", "required_action"],
+        "properties": {
+          "task_id": {"type": "string", "minLength": 1},
+          "code": {"type": "string", "minLength": 1},
+          "message": {"type": "string", "minLength": 1},
+          "required_action": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["task_id", "code", "reason"],
+        "properties": {
+          "task_id": {"type": "string", "minLength": 1},
+          "code": {"const": "infeasible_task_excluded"},
+          "reason": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}
